@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blackjack payout calculator: 3:2 vs 6:5 cost per hour</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;background:#F6F2E8;color:#222;margin:0;padding:24px}
+main{max-width:720px;margin:0 auto}
+label{display:block;margin:8px 0 2px;font-size:14px}
+input,select{font:inherit;padding:6px 8px;width:140px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;margin:16px 0}
+th,td{padding:6px 8px;border-bottom:1px solid #d9d2bf;text-align:right}
+th:first-child,td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<main>
+<h1>Blackjack payout calculator</h1>
+<div class="row">
+<div><label for="bet">Bet</label><input id="bet" type="number" value="25" min="1"></div>
+<div><label for="hands">Hands per hour</label><input id="hands" type="number" value="60" min="1"></div>
+<div><label for="decks">Decks</label><select id="decks"><option>1</option><option>2</option><option>4</option><option selected>6</option><option>8</option></select></div>
+<div><label for="edge">House edge at 3:2 (%)</label><input id="edge" type="number" value="0.40" step="0.01" min="0"></div>
+</div>
+<table id="t"></table>
+<svg id="chart" viewBox="0 0 520 150" width="100%" role="img" aria-label="Average loss per hour by blackjack payout"></svg>
+<p>Averages over many hands, not a forecast for tonight. 18+. Gambling has a house edge; play only with money you can afford to lose.</p>
+</main>
+<script src="../src/payout.js"></script>
+<script>
+const ids = ["bet", "hands", "decks", "edge"], ratios = ["3:2", "7:5", "6:5", "1:1"], colors = ["#1F6F50", "#D9A62E", "#B5452B", "#7a2a18"];
+function draw() {
+  const v = {}; ids.forEach(i => v[i] = Number(document.getElementById(i).value));
+  let rows = "<tr><th>Natural pays</th><th>Win on a natural</th><th>Extra edge</th><th>Total edge</th><th>Loss per hour</th></tr>", loss = [];
+  ratios.forEach(r => {
+    const extra = BJPayout.edgeCost(v.decks, r), total = v.edge + extra, h = BJPayout.hourlyLoss(total, v.bet, v.hands);
+    loss.push(h);
+    rows += "<tr><td>" + r + "</td><td>" + (v.bet * BJPayout.parseRatio(r).value).toFixed(2) + "</td><td>" + extra.toFixed(2) + "%</td><td>" + total.toFixed(2) + "%</td><td>" + h.toFixed(2) + "</td></tr>";
+  });
+  document.getElementById("t").innerHTML = rows;
+  const max = Math.max.apply(null, loss) || 1;
+  document.getElementById("chart").innerHTML = loss.map((h, i) =>
+    '<rect x="' + (20 + i * 125) + '" y="' + (130 - h / max * 110) + '" width="100" height="' + (h / max * 110) + '" fill="' + colors[i] + '"/>' +
+    '<text x="' + (70 + i * 125) + '" y="145" text-anchor="middle" font-size="12">' + ratios[i] + "</text>").join("");
+}
+ids.forEach(i => document.getElementById(i).addEventListener("input", draw)); draw();
+</script>
+</body>
+</html>

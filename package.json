@@ -1,0 +1,10 @@
+{
+  "name": "blackjack-payout-calculator",
+  "version": "1.0.0",
+  "description": "Blackjack payout calculator: 3:2 vs 6:5, insurance, even money, splits and doubles, with the exact probabilities behind them.",
+  "main": "src/payout.js",
+  "bin": { "bjpay": "bin/bjpay.js" },
+  "scripts": { "test": "node --test", "demo": "node bin/bjpay.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
